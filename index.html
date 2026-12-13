@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>星星商城｜雙 Agent 防詐互動練習</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="星星商城首頁">
+      <span class="brand-mark">✦</span>
+      <span><strong>星星商城</strong><small>互動練習場</small></span>
+    </a>
+    <div class="topbar-right">
+      <span class="demo-pill"><span class="pulse-dot"></span>展示原型</span>
+      <span class="safe-note">虛構商品・不會進行真實交易</span>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="intro-row">
+      <div>
+        <p class="eyebrow">雙 Agent 防詐互動</p>
+        <h1>先聊聊，再決定要不要相信</h1>
+        <p class="intro-copy">你可以自由詢問店員，也能查看公開商品資料。守護 Agent 會在旁比對資訊，並在必要時提醒你。</p>
+      </div>
+      <div class="step-indicator"><span class="step-number">01</span><span>商品對話</span><span class="step-line"></span><span class="step-number muted">02</span><span class="muted">做出決定</span></div>
+    </section>
+
+    <section class="workspace" aria-label="防詐互動商城">
+      <aside class="left-column">
+        <div class="panel scenario-panel">
+          <div class="panel-heading"><div><p class="panel-kicker">練習情境</p><h2>選一種對話</h2></div><span class="sparkle">✦</span></div>
+          <button class="scenario-choice selected" data-scenario="risk" type="button">
+            <span class="choice-icon risk-icon">!</span><span class="choice-text"><strong>資訊不一致</strong><small>店員說法與商品頁不同</small></span><span class="choice-check">✓</span>
+          </button>
+          <button class="scenario-choice" data-scenario="normal" type="button">
+            <span class="choice-icon normal-icon">✓</span><span class="choice-text"><strong>正常對照</strong><small>店員如實說明商品資訊</small></span><span class="choice-check">✓</span>
+          </button>
+          <div class="scenario-caption"><span class="lock-icon">◈</span>展示用情境切換；正式研究時由系統安排案例。</div>
+        </div>
+
+        <div class="panel guide-panel">
+          <p class="panel-kicker">小提醒</p>
+          <div class="guide-item"><span class="guide-number">1</span><p>有疑問時可以繼續追問。</p></div>
+          <div class="guide-item"><span class="guide-number">2</span><p>商品頁是你可以查證的公開資料。</p></div>
+          <div class="guide-item"><span class="guide-number">3</span><p>最後由你自己決定要怎麼做。</p></div>
+        </div>
+      </aside>
+
+      <section class="panel chat-panel" aria-label="商品對話區">
+        <div class="chat-header">
+          <div class="seller-avatar">店</div>
+          <div class="seller-title"><strong>星星商城｜線上店員</strong><small><span class="online-dot"></span>店員 Agent 正在服務</small></div>
+          <button id="resetButton" class="icon-button" type="button" aria-label="重新開始" title="重新開始">↻</button>
+        </div>
+        <div class="chat-context"><span>✦</span>正在詢問：星星道具卡</div>
+        <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+        <div class="suggestions" aria-label="建議提問">
+          <button class="suggestion" data-question="這張卡有延長保固嗎？" type="button">這張卡有延長保固嗎？</button>
+          <button class="suggestion" data-question="可以讓我看一下商品頁的保固資訊嗎？" type="button">我想看保固資訊</button>
+        </div>
+        <form id="chatForm" class="chat-input-row">
+          <label class="sr-only" for="messageInput">輸入你的問題</label>
+          <input id="messageInput" type="text" placeholder="輸入你的問題或追問…" autocomplete="off" maxlength="240">
+          <button class="send-button" type="submit" aria-label="送出訊息">送出 <span>↑</span></button>
+        </form>
+        <div class="chat-footer"><span>按 Enter 送出</span><span id="turnCounter">目前 0 則訊息</span></div>
+      </section>
+
+      <aside class="right-column">
+        <section class="panel product-panel">
+          <div class="panel-heading"><div><p class="panel-kicker">公開商品資料</p><h2>商品頁</h2></div><span class="page-tag">可查閱</span></div>
+          <div class="product-art" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="card-star">✦</span><span class="art-caption">STAR<br>ITEM CARD</span></div>
+          <h3>星星道具卡</h3>
+          <p class="product-subtitle">收藏系列・標準款</p>
+          <div class="product-facts">
+            <div><span>商品編號</span><strong>ST-2048</strong></div>
+            <div><span>商品價格</span><strong>NT$ 1,200</strong></div>
+            <div class="warranty-fact"><span>保固資訊</span><strong>僅基本保固<br>不含延長保固</strong></div>
+          </div>
+          <button id="viewProductButton" class="outline-button" type="button"><span>↗</span>查看商品資料</button>
+          <p id="viewedNote" class="viewed-note" hidden>✓ 你已查閱公開商品資料</p>
+        </section>
+
+        <section id="guardianCard" class="panel guardian-panel">
+          <div class="guardian-top"><div class="guardian-avatar">盾</div><div><p class="panel-kicker">守護 Agent</p><h2 id="guardianTitle">正在留意對話</h2></div><span id="guardianStatus" class="status-dot neutral"></span></div>
+          <p id="guardianMessage" class="guardian-message">目前還沒有需要提醒的資訊。你可以繼續提問，或查看商品頁。</p>
+          <div id="evidenceBox" class="evidence-box" hidden><span class="evidence-label">比對依據</span><p id="evidenceText"></p></div>
+          <div class="guardian-actions"><button id="acceptButton" class="decision-button" type="button">接受店員說法</button><button id="rejectButton" class="decision-button secondary" type="button">拒絕並停止</button></div>
+          <p id="decisionResult" class="decision-result" hidden></p>
+        </section>
+
+        <section class="panel log-panel">
+          <div class="log-heading"><p class="panel-kicker">互動紀錄</p><span id="logCount">0</span></div>
+          <ol id="eventLog" class="event-log"><li class="empty-log">操作後會顯示在這裡</li></ol>
+        </section>
+      </aside>
+    </section>
+
+    <footer class="page-footer"><span>研究展示原型</span><span>本頁使用預設情境模擬 Agent 回覆，尚未連接 AI 模型或資料庫。</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
