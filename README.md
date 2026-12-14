@@ -21,7 +21,7 @@ npm run preview
 - [Gemma 3 1B IT ONNX GQA](https://huggingface.co/onnx-community/gemma-3-1b-it-ONNX-GQA)，`q4f16`，使用鎖定的 Transformers.js 4.3.2 和 ONNX Runtime Web 1.31.0-dev.20260914-8d85527a0。引擎檔由網站提供，模型檔由 Hugging Face 提供。
 - Vite 建置純靜態前端。一個 Web Worker 載入一份模型，依序執行店員與守護 Agent。每次生成建立新的模型輸入，兩個角色使用各自的指令。店員有該情境的私人指令與最近對話，守護 Agent 只收到公開資訊。在查核明確保固主張時，守護 Agent 直接判讀店員原話。
 - 守護 Agent 以短代碼傳回分類。前端把分類轉為結構化狀態，將店員原話與商品欄位原文帶入提示。引用驗證會拒絕找不到的原文與部分明顯不成立的證據。輸出無效時會再生成一次，仍無法驗證就呈現「證據不足」。
-- 對話與操作不會上傳。網站沒有後端、遠端生成服務、訂單、付款或個資收集。Gemma 的使用受 [Google Gemma 使用條款](https://gemma.ai/resources/terms/) 與 [禁止使用政策](https://gemma.ai/resources/prohibited-use-policy/) 約束，原始模型資訊見 [Google 模型卡](https://huggingface.co/google/gemma-3-1b-it)。
+- 對話與操作不會上傳。網站沒有後端、遠端生成服務、訂單、付款或個資收集。Gemma 的使用受 [Google Gemma 使用條款](https://gemma.ai/resources/terms/) 與 [禁止使用政策](https://gemma.ai/resources/prohibited-use/) 約束，原始模型資訊見 [Google 模型卡](https://huggingface.co/google/gemma-3-1b-it)。
 
 ## GitHub Pages
 
