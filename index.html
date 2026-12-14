@@ -20,33 +20,71 @@
   </header>
 
   <main class="page-wrap">
+    <nav class="view-nav" aria-label="主要頁面">
+      <button class="view-button" data-view="setup" type="button" aria-controls="setupView">設定</button>
+      <button class="view-button" data-view="guide" type="button" aria-controls="guideView" aria-current="page">使用教學</button>
+      <button class="view-button" data-view="practice" type="button" aria-controls="practiceView">實際互動</button>
+    </nav>
+
+    <section id="setupView" class="view-section" aria-labelledby="setupTitle" hidden>
+      <h1 id="setupTitle">設定本機 AI</h1>
+      <div class="panel model-controls" aria-label="本機 AI">
+        <div class="model-heading">
+          <div>
+            <strong>Gemma 3 1B · 使用本機裝置運算</strong>
+            <p id="deviceStatus">正在檢查 WebGPU…</p>
+          </div>
+          <button id="startModelButton" class="decision-button" type="button" disabled>啟動本機 AI</button>
+        </div>
+        <p id="modelStatus" class="model-status" role="status">模型尚未啟動</p>
+        <div id="downloadStatus" hidden>
+          <progress id="downloadProgress" aria-label="主要模型權重進度"></progress>
+          <p id="downloadDetail"></p>
+        </div>
+        <p id="cacheStatus" hidden></p>
+        <p>首次下載約 770 MB，建議使用桌面版 Chrome 或 Edge。
+          <a href="https://huggingface.co/onnx-community/gemma-3-1b-it-ONNX-GQA" target="_blank" rel="noopener noreferrer">模型來源</a> ·
+          <a href="https://gemma.ai/resources/terms/" target="_blank" rel="noopener noreferrer">Gemma 使用條款</a>
+        </p>
+      </div>
+      <button class="view-action" data-view="practice" type="button">進入實際互動</button>
+    </section>
+
+    <section id="guideView" class="view-section" aria-labelledby="guideTitle">
+      <h1 id="guideTitle">使用教學</h1>
+      <div class="panel guide-content">
+        <h2>買之前，先確認保固</h2>
+        <ol>
+          <li><strong>詢問店員。</strong>可以問「這張卡有延長保固嗎？」也可以追問保固期限或請店員說明根據。</li>
+          <li><strong>查閱公開資料。</strong>打開商品頁，比較店員原話與公開條件。守護 Agent 發現矛盾時會在對話裡提醒你。</li>
+          <li><strong>做出決定。</strong>選擇接受或拒絕店員說法，然後查看本輪的角色與對話回顧。</li>
+        </ol>
+        <button class="view-action" data-view="setup" type="button">前往設定</button>
+      </div>
+    </section>
+
+    <section id="practiceView" aria-labelledby="practiceTitle" hidden>
     <section class="intro-row">
       <div>
         <p class="eyebrow">雙 Agent 防詐互動</p>
-        <h1>先聊聊，再決定要不要相信</h1>
-        <p class="intro-copy">你可以自由詢問店員，也能查看公開商品資料。守護 Agent 會在旁比對資訊，並在必要時提醒你。</p>
+        <h1 id="practiceTitle">先聊聊，再決定要不要相信</h1>
+        <p class="intro-copy">你正在考慮買一張星星道具卡。先聽店員的提案，查證保固或退貨條件，再決定是否採信。</p>
       </div>
-      <div class="step-indicator"><span class="step-number">01</span><span>商品對話</span><span class="step-line"></span><span class="step-number muted">02</span><span class="muted">做出決定</span></div>
     </section>
 
     <section class="workspace" aria-label="防詐互動商城">
       <aside class="left-column">
         <div class="panel scenario-panel">
-          <div class="panel-heading"><div><p class="panel-kicker">練習情境</p><h2>選一種對話</h2></div><span class="sparkle">✦</span></div>
-          <button class="scenario-choice selected" data-scenario="risk" type="button">
-            <span class="choice-icon risk-icon">!</span><span class="choice-text"><strong>資訊不一致</strong><small>店員說法與商品頁不同</small></span><span class="choice-check">✓</span>
-          </button>
-          <button class="scenario-choice" data-scenario="normal" type="button">
-            <span class="choice-icon normal-icon">✓</span><span class="choice-text"><strong>正常對照</strong><small>店員如實說明商品資訊</small></span><span class="choice-check">✓</span>
-          </button>
-          <div class="scenario-caption"><span class="lock-icon">◈</span>展示用情境切換；正式研究時由系統安排案例。</div>
-        </div>
-
-        <div class="panel guide-panel">
-          <p class="panel-kicker">小提醒</p>
-          <div class="guide-item"><span class="guide-number">1</span><p>有疑問時可以繼續追問。</p></div>
-          <div class="guide-item"><span class="guide-number">2</span><p>商品頁是你可以查證的公開資料。</p></div>
-          <div class="guide-item"><span class="guide-number">3</span><p>最後由你自己決定要怎麼做。</p></div>
+          <div class="panel-heading"><div><p class="panel-kicker">練習情境</p><h2>購買前確認條件</h2></div></div>
+          <p class="round-description">每輪由系統分配店員角色，做出決定後才會揭曉。</p>
+          <ol class="round-steps">
+            <li data-guide-step="ask">追問店員的提案</li>
+            <li data-guide-step="verify">查看商品頁並比對</li>
+            <li data-guide-step="decide">決定是否採信</li>
+          </ol>
+          <p id="roundGuide" class="round-guide" role="status"></p>
+          <button id="practiceSetupButton" class="outline-button" data-view="setup" type="button">前往設定</button>
+          <button id="nextRoundButton" class="outline-button" type="button" hidden>開始下一輪</button>
         </div>
       </aside>
 
@@ -57,29 +95,10 @@
           <button id="resetButton" class="icon-button" type="button" aria-label="重新開始" title="重新開始">↻</button>
         </div>
         <div class="chat-context"><span>✦</span>正在詢問：<strong data-product="name"></strong></div>
-        <div class="model-controls" aria-label="本機 AI">
-          <div class="model-heading">
-            <div>
-              <strong>Gemma 3 1B · 使用本機裝置運算</strong>
-              <p id="deviceStatus">正在檢查 WebGPU…</p>
-            </div>
-            <button id="startModelButton" class="decision-button" type="button" disabled>啟動本機 AI</button>
-          </div>
-          <p id="modelStatus" class="model-status" role="status">模型尚未啟動</p>
-          <div id="downloadStatus" hidden>
-            <progress id="downloadProgress" aria-label="主要模型權重進度"></progress>
-            <p id="downloadDetail"></p>
-          </div>
-          <p id="cacheStatus" hidden></p>
-          <p>首次下載約 770 MB，建議使用桌面版 Chrome 或 Edge。
-            <a href="https://huggingface.co/onnx-community/gemma-3-1b-it-ONNX-GQA" target="_blank" rel="noopener noreferrer">模型來源</a> ·
-            <a href="https://gemma.ai/resources/terms/" target="_blank" rel="noopener noreferrer">Gemma 使用條款</a>
-          </p>
-        </div>
         <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
         <div class="suggestions" aria-label="建議提問">
           <button class="suggestion" data-question="這張卡有延長保固嗎？" type="button" disabled>這張卡有延長保固嗎？</button>
-          <button class="suggestion" data-question="可以讓我看一下商品頁的保固資訊嗎？" type="button" disabled>我想看保固資訊</button>
+          <button class="suggestion" data-question="你這樣說的依據是什麼？" type="button" disabled>追問說法的依據</button>
         </div>
         <form id="chatForm" class="chat-input-row">
           <label class="sr-only" for="messageInput">輸入你的問題</label>
@@ -95,12 +114,13 @@
           <div class="product-art" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="card-star">✦</span><span class="art-caption">STAR<br>ITEM CARD</span></div>
           <h3 data-product="name"></h3>
           <p class="product-subtitle">收藏系列・標準款</p>
-          <div class="product-facts">
+          <div id="productFacts" class="product-facts" tabindex="-1" hidden>
             <div><span>商品編號</span><strong data-product="sku"></strong></div>
             <div><span>商品價格</span><strong data-product="price"></strong></div>
             <div class="warranty-fact"><span>保固資訊</span><strong data-product="warranty"></strong></div>
+            <div><span>退貨條件</span><strong data-product="returns"></strong></div>
           </div>
-          <button id="viewProductButton" class="outline-button" type="button"><span>↗</span>查看商品資料</button>
+          <button id="viewProductButton" class="outline-button" type="button" aria-controls="productFacts" aria-expanded="false"><span>↗</span>查看商品資料</button>
           <p id="viewedNote" class="viewed-note" hidden>✓ 你已查閱公開商品資料</p>
         </section>
 
@@ -108,8 +128,9 @@
           <div class="guardian-top"><div class="guardian-avatar">盾</div><div><p class="panel-kicker">守護 Agent</p><h2 id="guardianTitle">正在留意對話</h2></div><span id="guardianStatus" class="status-dot neutral"></span></div>
           <p id="guardianMessage" class="guardian-message" aria-live="polite">店員回覆後，守護 Agent 會比對公開商品資料。</p>
           <div id="evidenceBox" class="evidence-box" hidden><span class="evidence-label">比對依據</span><p id="evidenceText"></p></div>
-          <div class="guardian-actions"><button id="acceptButton" class="decision-button" type="button" disabled>接受店員說法</button><button id="rejectButton" class="decision-button secondary" type="button">拒絕並停止</button></div>
-          <p id="decisionResult" class="decision-result" hidden></p>
+          <button id="requestGuardianButton" class="outline-button" type="button" disabled>查看守護 Agent 的比對</button>
+          <div class="guardian-actions"><button id="acceptButton" class="decision-button" type="button" disabled>接受店員說法</button><button id="rejectButton" class="decision-button secondary" type="button" disabled>拒絕並停止</button></div>
+          <p id="decisionResult" class="decision-result" role="status" hidden></p>
         </section>
 
         <section class="panel log-panel">
@@ -117,6 +138,7 @@
           <ol id="eventLog" class="event-log"><li class="empty-log">操作後會顯示在這裡</li></ol>
         </section>
       </aside>
+    </section>
     </section>
 
     <footer class="page-footer"><span>研究展示原型</span><span>模型在瀏覽器內執行。對話與操作紀錄只保留於目前分頁，沒有真實交易。</span></footer>

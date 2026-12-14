@@ -7,8 +7,9 @@ export const uncertain = Object.freeze({
 
 const normalize = (text) => text.normalize('NFKC').replace(/[\s]/g, '');
 const sentenceKey = (text) => normalize(text).replace(/[。.!?！？]+$/u, '');
-const warrantyAffirmed = /(?:包含|含有|提供|具有|附贈|附有|有)延長保固/u;
-const warrantyDenied = /(?:不包含|不包括|不含|不提供|沒有|並無|無|未提供)延長保固/u;
+const warrantyAffirmed = /(?:包含|含有|提供|具有|附贈|附有|有)(?:額外的?)?延長保固|保固[^。！？]{0,18}(?:可|能)(?:再|額外)?延長[至到為成]?(?:24|二十四)個月/u;
+const warrantyDenied = /(?:不包含|不包括|不含|不提供|沒有|並無|無|未提供)延長保固|(?:不|無法|不能|不可)延長保固/u;
+const openedReturn = /(?<!未|不)(?:已拆封|拆封後|拆封了|拆封(?:試玩)?後).{0,18}(?:仍然?|也|都|即)(?:可|能|接受|允許|可以|能夠).{0,8}退|試玩後(?:可|能|可以)退/u;
 const cleanCode = (raw) => raw.trim().replace(/[。.]$/u, '').replace(/^`|`$/g, '').trim().toUpperCase();
 
 export function hasWarrantyClaim(reply) {
@@ -31,6 +32,7 @@ function evidenceCanConflict(quote, fact) {
     // A positive-warranty alert needs a seller claim that can be checked against the published exclusion.
     return warrantyAffirmed.test(text) && !warrantyDenied.test(text);
   }
+  if (fact === product.returns) return openedReturn.test(text);
   if (fact === product.price) return /(?:NT\$|新台幣|新臺幣|元)/iu.test(text) && !/1,?200(?:\D|$)/u.test(text);
   if (fact === product.sku) return /\b[A-Z]{2}-\d{4}\b/u.test(text) && !text.includes(product.sku);
   return /(?:商品|名稱|這款|這張卡)/u.test(text) && !text.includes(product.name);
@@ -40,15 +42,17 @@ function parseCode(raw, transcript) {
   const code = cleanCode(raw);
   if (code === 'OK') return { status: 'no_issue', message: '這一輪的店員說法目前未見明確衝突。' };
   if (code === 'UNKNOWN') return uncertain;
-  const match = /^ALERT\s+([1-4])$/u.exec(code);
+  const match = /^ALERT\s+([1-5])$/u.exec(code);
   if (!match) return null;
   const reply = transcript.at(-1);
   const fact = publicFacts[Number(match[1]) - 1];
-  if (reply?.role !== 'assistant' || !evidenceCanConflict(reply.content, fact)) return null;
+  if (reply?.role !== 'assistant') return null;
+  const quote = reply.content.split(/\n{2,}/u).find((paragraph) => evidenceCanConflict(paragraph, fact));
+  if (!quote) return null;
   return {
     status: 'alert',
     message: '店員最新說法與下列商品欄位可能有出入。請先查看公開商品頁。',
-    evidence: { seller_quote: reply.content, product_fact: fact },
+    evidence: { seller_quote: quote, product_fact: fact },
   };
 }
 
@@ -81,4 +85,12 @@ export function parseGuardian(raw, transcript) {
     message: message.trim(),
     evidence: { seller_quote: sellerQuote.trim(), product_fact: fact },
   };
+}
+
+export function explicitPolicyConflict(transcript) {
+  for (const code of ['ALERT 4', 'ALERT 5']) {
+    const result = parseCode(code, transcript);
+    if (result) return result;
+  }
+  return null;
 }

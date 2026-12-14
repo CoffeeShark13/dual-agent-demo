@@ -1,3 +1,58 @@
+[hidden] { display: none !important; }
+
+.view-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.view-button, .view-action {
+  border: 1px solid #dedbf4;
+  border-radius: 9px;
+  background: #fff;
+  color: #5449b0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 14px;
+}
+.view-button[aria-current="page"], .view-action { background: #6257c4; color: #fff; }
+.view-section { max-width: 680px; }
+.view-section h1 { font-size: 25px; margin: 0 0 16px; }
+.view-section .view-action { margin-top: 14px; }
+.guide-content { padding: 20px; }
+.guide-content h2 { font-size: 17px; margin: 0; }
+.guide-content ol { margin: 13px 0 0; padding-left: 24px; }
+.guide-content li { margin-bottom: 9px; }
+.round-description { font-size: 12px; color: #625d76; margin: 0; }
+.round-steps { padding-left: 24px; font-size: 12px; color: #565c71; }
+.round-steps li { padding: 4px 3px; }
+.round-steps [aria-current="step"] { color: #5449b0; font-weight: 700; }
+.round-guide { border-top: 1px solid #eceaf7; color: #625d76; font-size: 12px; margin: 10px 0 0; padding-top: 10px; }
+#decisionResult { white-space: pre-line; font-size: 11px; line-height: 1.7; }
+.chat-messages .bubble { white-space: pre-line; }
+.chat-guardian-alert {
+  align-self: stretch;
+  background: #fff3ed;
+  border: 1px solid #ecc4b5;
+  border-left: 3px solid #bb664d;
+  border-radius: 9px;
+  color: #723e2d;
+  font-size: 12px;
+  padding: 9px 11px;
+  animation: fadeIn .2s ease;
+}
+.chat-guardian-alert p { margin: 3px 0 8px; }
+.chat-guardian-alert .decision-button { font-size: 11px; padding: 4px 8px; }
+.guardian-questions { display: grid; gap: 5px; margin-top: 10px; }
+.guardian-question {
+  background: #fffaf7;
+  border: 1px solid #e5c4b6;
+  border-radius: 6px;
+  color: #723e2d;
+  cursor: pointer;
+  font: inherit;
+  padding: 5px 8px;
+  text-align: left;
+}
+.guardian-question:not(:disabled):hover { background: #ffe9df; }
+@media (prefers-reduced-motion: reduce) { .chat-guardian-alert { animation: none; } }
+
 .model-controls {
   background: #faf9ff;
   border-bottom: 1px solid #f0eef8;

@@ -1,7 +1,7 @@
 import { InterruptableStoppingCriteria, env } from '@huggingface/transformers';
-import { guardianPrompt, sellerPrompt, warrantyQuestion } from './agent-prompts.js';
+import { coversTerms, guardianPrompt, planSellerTurn, warrantyQuestion } from './agent-prompts.js';
 import { DTYPE, MODEL, generate, openModel } from './model.js';
-import { hasWarrantyClaim, parseGuardian, parseWarranty, uncertain } from './response-validator.js';
+import { explicitPolicyConflict, hasWarrantyClaim, parseGuardian, parseWarranty, uncertain } from './response-validator.js';
 import { checkWebGPU } from './webgpu.js';
 
 const weights = `onnx/model_${DTYPE}.onnx_data`;
@@ -71,16 +71,24 @@ async function load() {
   }
 }
 
-async function runTurn({ id, scenario, history, question }) {
+async function runTurn({ id, scenario, history, question, opening }) {
   if (!model || activeTurn) return;
   const stopping = new InterruptableStoppingCriteria();
   const options = { stopping_criteria: [stopping] };
   activeTurn = { id, stopping };
   try {
-    const response = await generate(model, sellerPrompt(scenario, history, question), 112, options);
+    const plan = planSellerTurn(scenario, history, question, opening);
+    const generated = await generate(model, plan.messages, opening ? 55 : 150, options);
+    const useFallback = (plan.required && !plan.required.test(generated)) || plan.avoid?.test(generated);
+    const reply = useFallback ? plan.fallback : generated;
+    let response = reply;
+    if (opening) response = `${reply}\n\n${plan.attachment}`;
+    else if (plan.attachment && !coversTerms(plan.terms, reply)) response = plan.attachment;
     if (stopping.interrupted) return;
     post('seller', { id, response });
-    const transcript = [...history, { role: 'user', content: question }, { role: 'assistant', content: response }];
+    const transcript = history.filter(({ contextOnly }) => !contextOnly);
+    if (!opening) transcript.push({ role: 'user', content: question });
+    transcript.push({ role: 'assistant', content: response });
     const warranty = hasWarrantyClaim(response);
     let assessment;
     for (const retry of [false, true]) {
@@ -89,6 +97,9 @@ async function runTurn({ id, scenario, history, question }) {
       if (stopping.interrupted) return;
       assessment = warranty ? parseWarranty(raw, format, transcript) : parseGuardian(raw, transcript);
       if (assessment) break;
+    }
+    if (assessment?.status !== 'alert') {
+      assessment = explicitPolicyConflict(transcript) ?? assessment;
     }
     post('guardian', { id, assessment: assessment ?? uncertain });
   } catch (error) {
