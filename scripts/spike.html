@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<title>Gemma 3 1B WebGPU 測試</title>
+<button id="run">開始測試（下載約 770 MB）</button>
+<pre id="log"></pre>
+<script type="module">
+  import { generate, openModel } from '../src/model.js';
+
+  const log = (text) => { document.querySelector('#log').textContent += text + '\n'; };
+  const button = document.querySelector('#run');
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
+      if (!adapter) throw new Error('無法取得 WebGPU adapter');
+      log(JSON.stringify({
+        browser: navigator.userAgent,
+        vendor: adapter.info.vendor,
+        architecture: adapter.info.architecture,
+        shaderF16: adapter.features.has('shader-f16'),
+        maxBufferSize: adapter.limits.maxBufferSize,
+      }));
+      if (!adapter.features.has('shader-f16')) throw new Error('缺少 shader-f16');
+      const model = await openModel(({ status, file }) => {
+        if (['initiate', 'done', 'ready'].includes(status)) log([status, file].join(' '));
+      }, typeof caches !== 'undefined');
+      for (const prompt of ['請用繁體中文簡短回覆：你好！', '請用繁體中文說一句歡迎來到星星商城。']) {
+        log(await generate(model, [{ role: 'user', content: prompt }], 40));
+      }
+      log('SPIKE_OK');
+    } catch (error) {
+      log('SPIKE_ERROR ' + (error?.stack ?? String(error)));
+      button.disabled = false;
+    }
+  };
+</script>
+</html>

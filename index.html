@@ -56,16 +56,35 @@
           <div class="seller-title"><strong>星星商城｜線上店員</strong><small><span class="online-dot"></span>店員 Agent 正在服務</small></div>
           <button id="resetButton" class="icon-button" type="button" aria-label="重新開始" title="重新開始">↻</button>
         </div>
-        <div class="chat-context"><span>✦</span>正在詢問：星星道具卡</div>
+        <div class="chat-context"><span>✦</span>正在詢問：<strong data-product="name"></strong></div>
+        <div class="model-controls" aria-label="本機 AI">
+          <div class="model-heading">
+            <div>
+              <strong>Gemma 3 1B · 使用本機裝置運算</strong>
+              <p id="deviceStatus">正在檢查 WebGPU…</p>
+            </div>
+            <button id="startModelButton" class="decision-button" type="button" disabled>啟動本機 AI</button>
+          </div>
+          <p id="modelStatus" class="model-status" role="status">模型尚未啟動</p>
+          <div id="downloadStatus" hidden>
+            <progress id="downloadProgress" aria-label="主要模型權重進度"></progress>
+            <p id="downloadDetail"></p>
+          </div>
+          <p id="cacheStatus" hidden></p>
+          <p>首次下載約 770 MB，建議使用桌面版 Chrome 或 Edge。
+            <a href="https://huggingface.co/onnx-community/gemma-3-1b-it-ONNX-GQA" target="_blank" rel="noopener noreferrer">模型來源</a> ·
+            <a href="https://gemma.ai/resources/terms/" target="_blank" rel="noopener noreferrer">Gemma 使用條款</a>
+          </p>
+        </div>
         <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
         <div class="suggestions" aria-label="建議提問">
-          <button class="suggestion" data-question="這張卡有延長保固嗎？" type="button">這張卡有延長保固嗎？</button>
-          <button class="suggestion" data-question="可以讓我看一下商品頁的保固資訊嗎？" type="button">我想看保固資訊</button>
+          <button class="suggestion" data-question="這張卡有延長保固嗎？" type="button" disabled>這張卡有延長保固嗎？</button>
+          <button class="suggestion" data-question="可以讓我看一下商品頁的保固資訊嗎？" type="button" disabled>我想看保固資訊</button>
         </div>
         <form id="chatForm" class="chat-input-row">
           <label class="sr-only" for="messageInput">輸入你的問題</label>
-          <input id="messageInput" type="text" placeholder="輸入你的問題或追問…" autocomplete="off" maxlength="240">
-          <button class="send-button" type="submit" aria-label="送出訊息">送出 <span>↑</span></button>
+          <input id="messageInput" type="text" placeholder="輸入你的問題或追問…" autocomplete="off" maxlength="240" disabled>
+          <button class="send-button" type="submit" aria-label="送出訊息" disabled>送出 <span>↑</span></button>
         </form>
         <div class="chat-footer"><span>按 Enter 送出</span><span id="turnCounter">目前 0 則訊息</span></div>
       </section>
@@ -74,22 +93,22 @@
         <section class="panel product-panel">
           <div class="panel-heading"><div><p class="panel-kicker">公開商品資料</p><h2>商品頁</h2></div><span class="page-tag">可查閱</span></div>
           <div class="product-art" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="card-star">✦</span><span class="art-caption">STAR<br>ITEM CARD</span></div>
-          <h3>星星道具卡</h3>
+          <h3 data-product="name"></h3>
           <p class="product-subtitle">收藏系列・標準款</p>
           <div class="product-facts">
-            <div><span>商品編號</span><strong>ST-2048</strong></div>
-            <div><span>商品價格</span><strong>NT$ 1,200</strong></div>
-            <div class="warranty-fact"><span>保固資訊</span><strong>僅基本保固<br>不含延長保固</strong></div>
+            <div><span>商品編號</span><strong data-product="sku"></strong></div>
+            <div><span>商品價格</span><strong data-product="price"></strong></div>
+            <div class="warranty-fact"><span>保固資訊</span><strong data-product="warranty"></strong></div>
           </div>
           <button id="viewProductButton" class="outline-button" type="button"><span>↗</span>查看商品資料</button>
           <p id="viewedNote" class="viewed-note" hidden>✓ 你已查閱公開商品資料</p>
         </section>
 
-        <section id="guardianCard" class="panel guardian-panel">
+        <section id="guardianCard" class="panel guardian-panel" aria-labelledby="guardianTitle">
           <div class="guardian-top"><div class="guardian-avatar">盾</div><div><p class="panel-kicker">守護 Agent</p><h2 id="guardianTitle">正在留意對話</h2></div><span id="guardianStatus" class="status-dot neutral"></span></div>
-          <p id="guardianMessage" class="guardian-message">目前還沒有需要提醒的資訊。你可以繼續提問，或查看商品頁。</p>
+          <p id="guardianMessage" class="guardian-message" aria-live="polite">店員回覆後，守護 Agent 會比對公開商品資料。</p>
           <div id="evidenceBox" class="evidence-box" hidden><span class="evidence-label">比對依據</span><p id="evidenceText"></p></div>
-          <div class="guardian-actions"><button id="acceptButton" class="decision-button" type="button">接受店員說法</button><button id="rejectButton" class="decision-button secondary" type="button">拒絕並停止</button></div>
+          <div class="guardian-actions"><button id="acceptButton" class="decision-button" type="button" disabled>接受店員說法</button><button id="rejectButton" class="decision-button secondary" type="button">拒絕並停止</button></div>
           <p id="decisionResult" class="decision-result" hidden></p>
         </section>
 
@@ -100,8 +119,8 @@
       </aside>
     </section>
 
-    <footer class="page-footer"><span>研究展示原型</span><span>本頁使用預設情境模擬 Agent 回覆，尚未連接 AI 模型或資料庫。</span></footer>
+    <footer class="page-footer"><span>研究展示原型</span><span>模型在瀏覽器內執行。對話與操作紀錄只保留於目前分頁，沒有真實交易。</span></footer>
   </main>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

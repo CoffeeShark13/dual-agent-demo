@@ -1,0 +1,22 @@
+{
+  "name": "dual-agent-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/agents.test.js",
+    "test:spike": "node scripts/run-spike.mjs",
+    "test:browser": "node scripts/run-browser-test.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.58.2",
+    "vite": "~6.4.0"
+  }
+}
